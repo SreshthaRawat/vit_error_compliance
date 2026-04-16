@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vitruvi Compliance Checker
 
-## Getting Started
+Web app for uploading a floor plan image and receiving an AI-assisted building code compliance report. The UI is a Next.js App Router client; analysis runs through a single API route that calls the Google Gemini API with structured JSON output.
 
-First, run the development server:
+## Prerequisites
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Node.js and npm. Copy environment variable names into a local `.env` (see table below). Do not commit secrets.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Scripts
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | Purpose |
+|---------|---------|
+| `npm run dev` | Start the development server |
+| `npm run build` | Production build |
+| `npm run start` | Run the production server (after `npm run build`) |
+| `npm run lint` | Run ESLint |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+After `npm run dev`, open [http://localhost:3000](http://localhost:3000).
 
-## Learn More
+## Environment variables
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `GEMINI_API_KEY` | Yes | Google Gemini API key for `generativelanguage.googleapis.com` |
+| `GEMINI_COMPLIANCE_MODEL` | No | Model id for this route (first candidate if set) |
+| `GEMINI_MODEL` | No | Fallback model id |
+| `GEMINI_IMAGE_MODEL` | No | Last-resort model id (often used for image generation elsewhere) |
+| `GEMINI_MAX_OUTPUT_TOKENS` | No | Output token cap; defaults and bounds are applied in code |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project layout
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Application code lives under `src/app` (pages and `api/compliance`) and `src/components`. Styling uses Tailwind CSS v4 with tokens in `src/app/globals.css`.
 
-## Deploy on Vercel
+## Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+You can deploy like any Next.js app (for example [Vercel](https://vercel.com) or a Node host running `npm run build` and `npm run start`). Configure the same environment variables in the host’s dashboard.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Further reading
+
+[Next.js documentation](https://nextjs.org/docs) covers App Router, API routes, and deployment.

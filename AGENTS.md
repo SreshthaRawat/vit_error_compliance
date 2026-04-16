@@ -1,5 +1,17 @@
 <!-- BEGIN:nextjs-agent-rules -->
-# This is NOT the Next.js you know
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+# Next.js in this repository
+
+## What to know
+
+This project uses a Next.js version that may differ from older training cutoffs. APIs, conventions, and file layout can diverge from older docs.
+
+## Before you change code
+
+Read the guide that ships with this dependency: open the relevant topic under `node_modules/next/dist/docs/`. Follow deprecation warnings in that guide.
+
+## Conventions
+
+Prefer patterns already used in this repo. When in doubt, match existing App Router and API route style rather than importing patterns from unrelated Next.js tutorials.
+
 <!-- END:nextjs-agent-rules -->
