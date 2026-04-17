@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { AlertCircle, FileSearch2 } from "lucide-react";
 import {
   ComplianceReportSummary,
@@ -238,16 +239,22 @@ export default function Home() {
           {previewUrl && uploadedFile ? (
             <div className="flex h-full flex-col">
               <div className="relative w-full px-4 pb-3 pt-4">
-                <img
-                  src={previewUrl}
-                  alt="Floor plan preview"
+                <div
                   className={[
-                    "w-full rounded-lg object-contain",
+                    "relative w-full overflow-hidden rounded-lg",
                     isFullLanding
-                      ? "max-h-[min(70vh,720px)]"
-                      : "max-h-72",
+                      ? "h-[min(70vh,720px)]"
+                      : "h-72",
                   ].join(" ")}
-                />
+                >
+                  <Image
+                    src={previewUrl}
+                    alt="Floor plan preview"
+                    fill
+                    unoptimized
+                    className="object-contain"
+                  />
+                </div>
                 {isLoading ? (
                   <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-[var(--color-overlay)]">
                     <div className="h-8 w-8 animate-spin rounded-full border-2 border-[var(--color-border)] border-t-[var(--color-accent)]" />

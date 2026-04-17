@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
+import {
+  createDemoComplianceResult,
+  normalizeComplianceResult,
+} from "../../../lib/compliance";
 
 export const runtime = "nodejs";
+
+const DEFAULT_GEMINI_COMPLIANCE_MODEL = "gemini-2.5-flash";
 
 const systemPrompt = `You are an expert architectural compliance reviewer specializing in building codes.
 Analyze the provided floor plan image and identify all potential code violations.
@@ -89,18 +95,30 @@ export async function POST(request: Request) {
 
     if (!apiKey) {
       return NextResponse.json(
-        { error: "Missing GEMINI_API_KEY." },
-        { status: 500 },
+        {
+          result: createDemoComplianceResult({
+            buildingType,
+            codeStandard,
+            filename: image.name,
+            reason:
+              "GEMINI_API_KEY is missing, so the app is running in local demo mode.",
+          }),
+        },
       );
     }
 
     // Prefer text/vision models for structured compliance JSON. Vitruvi-AI uses
     // GEMINI_IMAGE_MODEL for image *generation*, which is the wrong default here.
-    const modelCandidates = [
-      process.env.GEMINI_COMPLIANCE_MODEL?.trim(),
-      process.env.GEMINI_MODEL?.trim(),
-      process.env.GEMINI_IMAGE_MODEL?.trim(),
-    ].filter((m): m is string => Boolean(m));
+    const modelCandidates = Array.from(
+      new Set(
+        [
+          process.env.GEMINI_COMPLIANCE_MODEL?.trim(),
+          process.env.GEMINI_MODEL?.trim(),
+          DEFAULT_GEMINI_COMPLIANCE_MODEL,
+          process.env.GEMINI_IMAGE_MODEL?.trim(),
+        ].filter((m): m is string => Boolean(m)),
+      ),
+    );
 
     const maxOutputTokensRaw = Number.parseInt(
       process.env.GEMINI_MAX_OUTPUT_TOKENS || "8192",
@@ -109,10 +127,6 @@ export async function POST(request: Request) {
     const maxOutputTokens = Number.isFinite(maxOutputTokensRaw)
       ? Math.min(Math.max(maxOutputTokensRaw, 2048), 65536)
       : 8192;
-
-    if (modelCandidates.length === 0) {
-      throw new Error("No Gemini models configured in environment variables.");
-    }
 
     const userMessage = `Analyze this ${buildingType} floor plan for compliance with ${codeStandard} standards.
 Look for violations related to: egress paths and door widths, room dimensions and habitable space,
@@ -175,7 +189,12 @@ ventilation, and any other code concerns you can infer from the drawing.`;
 
       try {
         const parsed = safeExtractJson(contentText);
-        return NextResponse.json({ result: parsed });
+        return NextResponse.json({
+          result: normalizeComplianceResult(parsed, {
+            analysisMode: "live",
+            analysisEngine: model,
+          }),
+        });
       } catch (e) {
         const tokenHint =
           finishReason === "MAX_TOKENS"
@@ -191,13 +210,16 @@ ventilation, and any other code concerns you can infer from the drawing.`;
       }
     }
 
-    return NextResponse.json(
-      {
-        error: "Analysis failed.",
-        details: lastError || "No details available.",
-      },
-      { status: 500 },
-    );
+    console.warn("Falling back to demo compliance result:", lastError);
+    return NextResponse.json({
+      result: createDemoComplianceResult({
+        buildingType,
+        codeStandard,
+        filename: image.name,
+        reason:
+          "Live Gemini analysis was unavailable, so a local demo report is shown instead. Check the server logs and Gemini credentials to restore live mode.",
+      }),
+    });
   } catch (e) {
     console.error("Compliance API route failed:", e);
     return NextResponse.json(
